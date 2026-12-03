@@ -860,10 +860,11 @@ end;
 $$;
 
 -- Untuk GitHub Actions agar proyek gratis tidak dijeda karena sepi
+-- (tidak membuka data apa pun)
 create function public.ping()
 returns int
-language sql stable security definer set search_path = ''
-as $$ select count(*)::int from public.barang $$;
+language sql stable security invoker set search_path = ''
+as $$ select 1 $$;
 
 
 -- =====================================================================

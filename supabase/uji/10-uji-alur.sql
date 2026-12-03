@@ -218,7 +218,7 @@ select set_config('request.jwt.claim.sub','',false);
 set role anon;
 select uji.gagal($$select * from public.barang$$, 'permission denied');
 select uji.gagal($$select public.ringkasan()$$, 'permission denied');
-select uji.sama(public.ping() >= 0, true, 'ping anon');
+select uji.sama(public.ping(), 1, 'ping anon');
 reset role;
 
 \echo '===== SEMUA UJI LULUS ====='
