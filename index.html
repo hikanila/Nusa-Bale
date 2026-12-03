@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,6 +6,9 @@
   <meta name="theme-color" content="#145747">
   <meta name="description" content="Aplikasi penyewaan dan keuangan Pokdarwis Nusa Bale Pulau Miang">
   <title>Nusa Bale | Pokdarwis Pulau Miang</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon-192.png">
+  <link rel="apple-touch-icon" href="ikon-192.png">
 
   <style>
     :root {
@@ -15,20 +17,26 @@
       --toska: #159e91;
       --latar: #f3f7f5;
       --teks: #20332d;
+      --redup: #64766e;
       --putih: #ffffff;
       --garis: #e1ebe6;
+      --merah: #c24646;
+      --kuning: #b7791f;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
       color: var(--teks);
       background: var(--latar);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
+
+    [hidden] { display: none !important; }
 
     .wadah {
       width: 100%;
@@ -38,309 +46,182 @@
       padding-right: 18px;
     }
 
+    /* ---------- Header ---------- */
     header {
       color: white;
       background: linear-gradient(135deg, var(--hijau-gelap), var(--hijau), var(--toska));
-      padding: 28px 0;
+      padding: 22px 0;
       border-radius: 0 0 26px 26px;
       box-shadow: 0 5px 20px #14574720;
     }
 
-    .kepala {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
+    .kepala { display: flex; align-items: center; gap: 16px; }
 
     .logo-pokdarwis {
-      width: 88px;
-      height: 88px;
-      flex-shrink: 0;
-      object-fit: contain;
-      background: white;
-      border-radius: 50%;
-      padding: 5px;
+      width: 72px; height: 72px; flex-shrink: 0;
+      object-fit: contain; background: white;
+      border-radius: 50%; padding: 4px;
       box-shadow: 0 3px 12px #00000020;
     }
 
-    .identitas {
-      min-width: 0;
-    }
+    .identitas { min-width: 0; flex: 1; }
 
     header h1 {
       margin: 0;
-      font-size: clamp(24px, 4vw, 36px);
+      font-size: clamp(22px, 4vw, 32px);
       line-height: 1.2;
       letter-spacing: 1px;
     }
 
-    header p {
-      margin: 7px 0 0;
-      color: #d5eee5;
-      line-height: 1.5;
+    header p { margin: 5px 0 0; color: #d5eee5; line-height: 1.5; font-size: 14px; }
+
+    .pengguna {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; font-size: 13px;
     }
 
-    .label-aplikasi {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 11px;
-      border: 1px solid #ffffff55;
-      border-radius: 30px;
-      font-size: 12px;
-      color: white;
+    .lencana {
+      display: inline-block; padding: 4px 10px; border-radius: 30px;
+      border: 1px solid #ffffff55; font-size: 12px; color: white;
+      text-transform: capitalize;
     }
 
-    main {
-      padding: 26px 0 38px;
+    .tombol-kecil {
+      background: #ffffff22; color: white; border: 1px solid #ffffff55;
+      border-radius: 30px; padding: 5px 12px; font-size: 12px; cursor: pointer;
     }
+
+    main { padding: 24px 0 38px; flex: 1; }
+
+    /* ---------- Umum ---------- */
+    .judul { margin: 0 0 14px; font-size: 21px; color: var(--hijau); }
 
     .baris-judul {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
     }
-
-    .judul {
-      margin: 0;
-      font-size: 21px;
-      color: var(--hijau);
-    }
-
-    .tanggal {
-      color: var(--hijau);
-      background: #e1f4ee;
-      padding: 8px 12px;
-      border-radius: 30px;
-      font-size: 12px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .baris-judul .judul { margin: 0; }
 
     .kartu {
-      min-width: 0;
-      background: var(--putih);
-      padding: 18px;
-      border-radius: 16px;
-      box-shadow: 0 3px 12px #173d3010;
+      min-width: 0; background: var(--putih); padding: 18px;
+      border-radius: 16px; box-shadow: 0 3px 12px #173d3010;
       border: 1px solid var(--garis);
-    }
-
-    .kartu:nth-child(1) {
-      border-top: 4px solid #21966d;
-    }
-
-    .kartu:nth-child(2) {
-      border-top: 4px solid #328bd2;
-    }
-
-    .kartu:nth-child(3) {
-      border-top: 4px solid #e4a52e;
-    }
-
-    .kartu:nth-child(4) {
-      border-top: 4px solid #df6464;
-    }
-
-    .keterangan {
-      font-size: 13px;
-      color: #64766e;
-    }
-
-    .angka {
-      font-size: clamp(20px, 3vw, 27px);
-      font-weight: 750;
-      margin-top: 7px;
-      color: var(--hijau);
-      overflow-wrap: anywhere;
-    }
-
-    .bagian-menu {
-      margin-top: 30px;
-    }
-
-    .menu {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px;
-      margin-top: 14px;
-    }
-
-    .menu a {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      min-width: 0;
-      text-decoration: none;
-      color: var(--teks);
-      background: white;
-      padding: 17px 13px;
-      border-radius: 16px;
-      border: 1px solid var(--garis);
-      box-shadow: 0 3px 12px #173d3008;
-      transition: transform .15s, box-shadow .15s;
-    }
-
-    .menu a:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px #173d3015;
-    }
-
-    .ikon-menu {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      width: 46px;
-      height: 46px;
-      background: #e1f4ee;
-      border-radius: 13px;
-      font-size: 25px;
-    }
-
-    .menu a:nth-child(2) .ikon-menu,
-    .menu a:nth-child(6) .ikon-menu {
-      background: #e5f1ff;
-    }
-
-    .menu a:nth-child(3) .ikon-menu {
-      background: #fff2d7;
-    }
-
-    .menu a:nth-child(4) .ikon-menu {
-      background: #eeeaff;
-    }
-
-    .menu a:nth-child(5) .ikon-menu {
-      background: #ffe9e9;
-    }
-
-    .menu-teks {
-      min-width: 0;
-    }
-
-    .menu-teks strong {
-      display: block;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    .menu-teks small {
-      display: block;
-      margin-top: 4px;
-      color: #64766e;
-      font-size: 12px;
-      line-height: 1.45;
-      font-weight: 400;
     }
 
     .info {
-      background: #e1f1ff;
-      border: 1px solid #d3e8fb;
-      padding: 16px;
-      border-radius: 15px;
-      margin-top: 24px;
-      font-size: 13px;
-      line-height: 1.7;
+      background: #e1f1ff; border: 1px solid #d3e8fb; padding: 14px 16px;
+      border-radius: 15px; margin: 18px 0; font-size: 13px; line-height: 1.7;
+    }
+    .info strong { color: #164d78; }
+    .info.peringatan { background: #fff6e0; border-color: #f4e0b0; }
+    .info.peringatan strong { color: #8a5a10; }
+
+    button, .tombol {
+      font: inherit; cursor: pointer; border: 0; border-radius: 12px;
+      padding: 11px 16px; background: var(--hijau); color: white; font-weight: 600;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .tombol-sekunder { background: #e1f4ee; color: var(--hijau); }
+    .tombol-tautan { background: none; color: var(--hijau); padding: 6px 0; font-weight: 500; text-decoration: underline; }
+
+    label { display: block; font-size: 13px; color: var(--redup); margin: 12px 0 5px; }
+
+    input, select {
+      width: 100%; font: inherit; padding: 11px 12px;
+      border: 1px solid #cfdcd6; border-radius: 11px; background: white; color: var(--teks);
+    }
+    input:focus, select:focus { outline: 2px solid var(--toska); border-color: transparent; }
+
+    .pesan { font-size: 13px; margin-top: 10px; min-height: 1em; }
+    .pesan.galat { color: var(--merah); }
+    .pesan.sukses { color: var(--hijau); }
+
+    /* ---------- Login ---------- */
+    .kotak-login { max-width: 400px; margin: 10px auto; }
+    .kotak-login h2 { margin: 0 0 4px; color: var(--hijau); }
+    .kotak-login p { margin: 0 0 6px; color: var(--redup); font-size: 13px; line-height: 1.6; }
+    .kotak-login button[type=submit] { width: 100%; margin-top: 18px; }
+
+    /* ---------- Ringkasan ---------- */
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid .kartu:nth-child(1) { border-top: 4px solid #21966d; }
+    .grid .kartu:nth-child(2) { border-top: 4px solid #328bd2; }
+    .grid .kartu:nth-child(3) { border-top: 4px solid #e4a52e; }
+    .grid .kartu:nth-child(4) { border-top: 4px solid #df6464; }
+    .keterangan { font-size: 13px; color: var(--redup); }
+    .angka {
+      font-size: clamp(20px, 3vw, 27px); font-weight: 750; margin-top: 7px;
+      color: var(--hijau); overflow-wrap: anywhere;
     }
 
-    .info strong {
-      color: #164d78;
+    /* ---------- Menu ---------- */
+    .bagian-menu { margin-top: 28px; }
+    .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .menu a {
+      display: flex; align-items: center; gap: 13px; min-width: 0;
+      text-decoration: none; color: var(--teks); background: white;
+      padding: 17px 13px; border-radius: 16px; border: 1px solid var(--garis);
+      box-shadow: 0 3px 12px #173d3008; transition: transform .15s, box-shadow .15s;
     }
+    .menu a:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #173d3015; }
+    .ikon-menu {
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 46px; height: 46px; background: #e1f4ee; border-radius: 13px; font-size: 25px;
+    }
+    .menu-teks { min-width: 0; }
+    .menu-teks strong { display: block; font-size: 14px; line-height: 1.4; }
+    .menu-teks small { display: block; margin-top: 4px; color: var(--redup); font-size: 12px; line-height: 1.45; }
+
+    .kembali {
+      display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px;
+      color: var(--hijau); text-decoration: none; font-size: 14px; font-weight: 600;
+    }
+
+    /* ---------- Tabel anggota ---------- */
+    .tabel-wadah { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--garis); vertical-align: middle; }
+    th { font-size: 12px; color: var(--redup); font-weight: 600; }
+    td select { width: auto; min-width: 0; padding: 7px 6px; }
+    th, td { padding-left: 5px; padding-right: 5px; }
+    td input[type=checkbox] { width: 20px; height: 20px; }
+    .anda { font-size: 11px; color: var(--toska); font-weight: 600; }
+
+    .status-aktif { color: var(--hijau); font-weight: 600; }
+    .status-nonaktif { color: var(--kuning); font-weight: 600; }
+
+    /* ---------- Toast ---------- */
+    #toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      background: var(--teks); color: white; padding: 11px 18px; border-radius: 30px;
+      font-size: 14px; box-shadow: 0 5px 20px #00000030; z-index: 10; max-width: 90vw;
+    }
+    #toast.galat { background: var(--merah); }
 
     footer {
-      text-align: center;
-      padding: 24px 18px;
-      color: #e0f4ed;
-      background: var(--hijau-gelap);
-      font-size: 12px;
-      line-height: 1.7;
+      text-align: center; padding: 22px 18px; color: #e0f4ed;
+      background: var(--hijau-gelap); font-size: 12px; line-height: 1.7;
     }
-
     footer img {
-      width: 38px;
-      height: 38px;
-      object-fit: contain;
-      background: white;
-      border-radius: 50%;
-      padding: 3px;
-      display: block;
-      margin: 0 auto 9px;
+      width: 38px; height: 38px; object-fit: contain; background: white;
+      border-radius: 50%; padding: 3px; display: block; margin: 0 auto 9px;
     }
 
     @media (min-width: 700px) {
-      .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .menu {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      main {
-        padding-top: 32px;
-      }
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (max-width: 420px) {
-      .wadah {
-        padding-left: 13px;
-        padding-right: 13px;
-      }
-
-      header {
-        padding: 22px 0;
-      }
-
-      .kepala {
-        gap: 12px;
-      }
-
-      .logo-pokdarwis {
-        width: 64px;
-        height: 64px;
-      }
-
-      header p {
-        font-size: 12px;
-      }
-
-      .label-aplikasi {
-        font-size: 10px;
-      }
-
-      .kartu {
-        padding: 14px 12px;
-      }
-
-      .menu {
-        gap: 9px;
-      }
-
-      .menu a {
-        padding: 13px 10px;
-        gap: 9px;
-      }
-
-      .ikon-menu {
-        width: 36px;
-        height: 36px;
-        font-size: 20px;
-      }
-
-      .menu-teks strong {
-        font-size: 12px;
-      }
-
-      .menu-teks small {
-        font-size: 11px;
-      }
+      .wadah { padding-left: 13px; padding-right: 13px; }
+      .logo-pokdarwis { width: 58px; height: 58px; }
+      header p { font-size: 12px; }
+      .kartu { padding: 14px 12px; }
+      .menu { gap: 9px; }
+      .menu a { padding: 13px 10px; gap: 9px; }
+      .ikon-menu { width: 36px; height: 36px; font-size: 20px; }
+      .menu-teks strong { font-size: 12px; }
+      .menu-teks small { font-size: 11px; }
     }
   </style>
 </head>
@@ -348,120 +229,163 @@
 <body>
   <header>
     <div class="wadah kepala">
-      <img
-        class="logo-pokdarwis"
-        src="WhatsApp%20Image%202026-10-28%20at%2021.00.00.jpeg"
-        alt="Logo resmi Pokdarwis Nusa Bale"
-      >
-
+      <img class="logo-pokdarwis" src="logo.jpeg" alt="Logo resmi Pokdarwis Nusa Bale">
       <div class="identitas">
         <h1>NUSA BALE</h1>
         <p>Pokdarwis Nusa Bale · Pulau Miang</p>
-        <p>Sistem penyewaan dan keuangan bersama</p>
-        <span class="label-aplikasi">Aplikasi pengelolaan Pokdarwis</span>
+        <div class="pengguna" id="info-pengguna" hidden>
+          <span id="nama-pengguna"></span>
+          <span class="lencana" id="peran-pengguna"></span>
+          <button class="tombol-kecil" id="tombol-keluar" type="button">Keluar</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="wadah">
-    <section aria-labelledby="judul-keuangan">
-      <div class="baris-judul">
-        <h2 class="judul" id="judul-keuangan">Ringkasan Keuangan</h2>
-        <span class="tanggal">🏝️ Pokdarwis Pulau Miang</span>
-      </div>
+    <!-- Memuat -->
+    <section id="layar-memuat"><p>Memuat…</p></section>
 
-      <div class="grid">
-        <div class="kartu">
-          <div class="keterangan">💰 Saldo kas</div>
-          <div class="angka">Rp0</div>
-        </div>
-
-        <div class="kartu">
-          <div class="keterangan">📈 Pendapatan sewa</div>
-          <div class="angka">Rp0</div>
-        </div>
-
-        <div class="kartu">
-          <div class="keterangan">👥 Uang di petugas</div>
-          <div class="angka">Rp0</div>
-        </div>
-
-        <div class="kartu">
-          <div class="keterangan">🧾 Tagihan tersisa</div>
-          <div class="angka">Rp0</div>
-        </div>
+    <!-- Konfigurasi belum diisi -->
+    <section id="layar-konfigurasi" hidden>
+      <div class="info peringatan">
+        <strong>⚠️ Aplikasi belum terhubung ke Supabase</strong><br>
+        Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>config.js</code>.
       </div>
     </section>
 
-    <section class="bagian-menu" aria-labelledby="judul-menu">
-      <h2 class="judul" id="judul-menu">Menu Utama</h2>
-
-      <nav class="menu">
-        <a href="#sewa">
-          <span class="ikon-menu">📝</span>
-          <span class="menu-teks">
-            <strong>Transaksi Sewa</strong>
-            <small>Catat penyewaan barang dan pembayaran</small>
-          </span>
-        </a>
-
-        <a href="#inventaris">
-          <span class="ikon-menu">🤿</span>
-          <span class="menu-teks">
-            <strong>Inventaris Barang</strong>
-            <small>Data barang, kondisi, dan tarif sewa</small>
-          </span>
-        </a>
-
-        <a href="#setoran">
-          <span class="ikon-menu">💵</span>
-          <span class="menu-teks">
-            <strong>Setoran Petugas</strong>
-            <small>Catatan uang yang disetorkan</small>
-          </span>
-        </a>
-
-        <a href="#kas">
-          <span class="ikon-menu">🏦</span>
-          <span class="menu-teks">
-            <strong>Kas Masuk/Keluar</strong>
-            <small>Pencatatan penerimaan dan pengeluaran</small>
-          </span>
-        </a>
-
-        <a href="#laporan">
-          <span class="ikon-menu">📊</span>
-          <span class="menu-teks">
-            <strong>Laporan Keuangan</strong>
-            <small>Rekap dan transparansi keuangan</small>
-          </span>
-        </a>
-
-        <a href="#pengaturan">
-          <span class="ikon-menu">⚙️</span>
-          <span class="menu-teks">
-            <strong>Pengaturan</strong>
-            <small>Anggota, tarif, dan data aplikasi</small>
-          </span>
-        </a>
-      </nav>
+    <!-- Login -->
+    <section id="layar-login" hidden>
+      <form class="kartu kotak-login" id="form-login">
+        <h2>Masuk</h2>
+        <p>Gunakan akun yang dibuat oleh admin Pokdarwis.</p>
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+        <label for="login-sandi">Kata sandi</label>
+        <input id="login-sandi" type="password" autocomplete="current-password" required>
+        <button type="submit">Masuk</button>
+        <button type="button" class="tombol-tautan" id="tombol-lupa">Lupa kata sandi?</button>
+        <div class="pesan" id="pesan-login" role="status"></div>
+      </form>
     </section>
 
-    <div class="info">
-      <strong>ℹ️ Informasi aplikasi</strong><br>
-      Ini adalah versi awal tampilan Nusa Bale. Data keuangan
-      belum terhubung ke database. Angka yang ditampilkan masih
-      contoh dan bukan laporan keuangan sebenarnya.
+    <!-- Atur kata sandi baru (dari tautan email undangan / reset) -->
+    <section id="layar-sandi-baru" hidden>
+      <form class="kartu kotak-login" id="form-sandi-baru">
+        <h2>Buat kata sandi baru</h2>
+        <p>Minimal 8 karakter.</p>
+        <label for="sandi-baru">Kata sandi baru</label>
+        <input id="sandi-baru" type="password" autocomplete="new-password" minlength="8" required>
+        <button type="submit">Simpan kata sandi</button>
+        <div class="pesan" id="pesan-sandi-baru" role="status"></div>
+      </form>
+    </section>
+
+    <!-- Akun belum aktif -->
+    <section id="layar-nonaktif" hidden>
+      <div class="info peringatan">
+        <strong>⏳ Akun Anda belum diaktifkan</strong><br>
+        Hubungi admin Pokdarwis Nusa Bale untuk mengaktifkan akun dan menetapkan peran.
+      </div>
+    </section>
+
+    <!-- ================= APLIKASI ================= -->
+    <div id="aplikasi" hidden>
+
+      <!-- Beranda -->
+      <section data-halaman="beranda">
+        <div class="baris-judul">
+          <h2 class="judul">Ringkasan Keuangan</h2>
+        </div>
+        <div class="grid">
+          <div class="kartu"><div class="keterangan">💰 Saldo kas</div><div class="angka">—</div></div>
+          <div class="kartu"><div class="keterangan">📈 Pendapatan sewa</div><div class="angka">—</div></div>
+          <div class="kartu"><div class="keterangan">👥 Uang di petugas</div><div class="angka">—</div></div>
+          <div class="kartu"><div class="keterangan">🧾 Tagihan tersisa</div><div class="angka">—</div></div>
+        </div>
+        <div class="info">
+          <strong>ℹ️ Tahap pengembangan</strong><br>
+          Login dan hak akses sudah aktif. Angka ringkasan akan terisi setelah modul
+          penyewaan, pembayaran, dan kas selesai (Tahap 2–3).
+        </div>
+
+        <section class="bagian-menu">
+          <h2 class="judul">Menu Utama</h2>
+          <nav class="menu" id="menu-utama">
+            <a href="#sewa"><span class="ikon-menu">📝</span><span class="menu-teks"><strong>Transaksi Sewa</strong><small>Catat penyewaan barang dan pembayaran</small></span></a>
+            <a href="#inventaris"><span class="ikon-menu">🤿</span><span class="menu-teks"><strong>Inventaris Barang</strong><small>Data barang, kondisi, dan tarif sewa</small></span></a>
+            <a href="#setoran"><span class="ikon-menu">💵</span><span class="menu-teks"><strong>Setoran Petugas</strong><small>Catatan uang yang disetorkan</small></span></a>
+            <a href="#kas"><span class="ikon-menu">🏦</span><span class="menu-teks"><strong>Kas Masuk/Keluar</strong><small>Pencatatan penerimaan dan pengeluaran</small></span></a>
+            <a href="#laporan"><span class="ikon-menu">📊</span><span class="menu-teks"><strong>Laporan Keuangan</strong><small>Rekap dan transparansi keuangan</small></span></a>
+            <a href="#anggota" data-peran="admin"><span class="ikon-menu">⚙️</span><span class="menu-teks"><strong>Pengaturan Anggota</strong><small>Peran dan status akun anggota</small></span></a>
+            <a href="#profil"><span class="ikon-menu">👤</span><span class="menu-teks"><strong>Profil Saya</strong><small>Nama dan kata sandi</small></span></a>
+          </nav>
+        </section>
+      </section>
+
+      <!-- Modul yang belum dibangun -->
+      <section data-halaman="segera" hidden>
+        <a class="kembali" href="#beranda">← Beranda</a>
+        <div class="kartu">
+          <h2 class="judul" id="judul-segera">Modul</h2>
+          <p style="margin:0;color:var(--redup);line-height:1.6">
+            Modul ini sedang dibangun dan akan tersedia pada tahap pengembangan berikutnya.
+          </p>
+        </div>
+      </section>
+
+      <!-- Pengaturan anggota (admin) -->
+      <section data-halaman="anggota" hidden>
+        <a class="kembali" href="#beranda">← Beranda</a>
+        <div class="kartu">
+          <div class="baris-judul">
+            <h2 class="judul">Pengaturan Anggota</h2>
+            <button type="button" class="tombol-sekunder" id="tombol-muat-anggota">Muat ulang</button>
+          </div>
+          <p style="margin:0 0 12px;color:var(--redup);font-size:13px;line-height:1.6">
+            Akun baru dibuat atau diundang dari Supabase › Authentication › Users,
+            lalu muncul di sini sebagai anggota nonaktif. Ubah peran/status lalu tekan Simpan.
+          </p>
+          <div class="tabel-wadah">
+            <table>
+              <thead><tr><th>Nama</th><th>Peran</th><th>Aktif</th><th></th></tr></thead>
+              <tbody id="daftar-anggota"><tr><td colspan="4">Memuat…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profil -->
+      <section data-halaman="profil" hidden>
+        <a class="kembali" href="#beranda">← Beranda</a>
+        <form class="kartu" id="form-nama" style="margin-bottom:14px">
+          <h2 class="judul">Profil Saya</h2>
+          <label for="input-nama">Nama lengkap</label>
+          <input id="input-nama" required minlength="2" maxlength="80">
+          <button type="submit" style="margin-top:14px">Simpan nama</button>
+          <div class="pesan" id="pesan-nama" role="status"></div>
+        </form>
+        <form class="kartu" id="form-ganti-sandi">
+          <h2 class="judul">Ganti Kata Sandi</h2>
+          <label for="ganti-sandi">Kata sandi baru (minimal 8 karakter)</label>
+          <input id="ganti-sandi" type="password" autocomplete="new-password" minlength="8" required>
+          <button type="submit" style="margin-top:14px">Ganti kata sandi</button>
+          <div class="pesan" id="pesan-ganti-sandi" role="status"></div>
+        </form>
+      </section>
     </div>
   </main>
 
+  <div id="toast" role="status" hidden></div>
+
   <footer>
-    <img
-      src="WhatsApp%20Image%202026-10-28%20at%2021.00.00.jpeg"
-      alt="Logo Pokdarwis"
-    >
+    <img src="logo.jpeg" alt="Logo Pokdarwis">
     Pokdarwis Nusa Bale Pulau Miang<br>
-    Versi awal · Pengelolaan bersama dan transparan
+    Pengelolaan bersama dan transparan
   </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
