@@ -1,4 +1,5 @@
 import { sb, rpc, ambil } from '../db.js';
+import { panelAntrean } from '../antrean.js';
 import { h, kosongkan, rupiah, waktu, lencanaStatusBayar, lencana, kosong } from '../ui.js';
 
 export async function render(el, ctx) {
@@ -47,6 +48,7 @@ export async function render(el, ctx) {
       kotak('🧾 Tagihan tersisa', rupiah(r.tagihan_tersisa), 'Belum dibayar penyewa')),
 
     peringatan.length ? h('div', { class: 'peringatan-list' }, peringatan) : null,
+    h('div', { style: 'margin-top:18px' }, panelAntrean()),
 
     h('section', { class: 'bagian' },
       h('div', { class: 'baris-judul' },

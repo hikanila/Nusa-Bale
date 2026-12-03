@@ -1,10 +1,10 @@
 // Service worker Nusa Bale: aplikasi tetap bisa dibuka saat sinyal hilang.
 // Naikkan VERSI setiap kali ada perubahan besar agar cache diperbarui.
-const VERSI = 'nusabale-v2.0.0';
+const VERSI = 'nusabale-v2.1.0';
 const INTI = [
   './', 'index.html', 'config.js', 'manifest.webmanifest', 'css/app.css',
   'logo.jpeg', 'ikon-192.png', 'ikon-512.png',
-  'js/app.js', 'js/db.js', 'js/ui.js',
+  'js/app.js', 'js/db.js', 'js/ui.js', 'js/antrean.js',
   'js/halaman/beranda.js', 'js/halaman/sewa.js', 'js/halaman/inventaris.js',
   'js/halaman/setoran.js', 'js/halaman/kas.js', 'js/halaman/laporan.js',
   'js/halaman/anggota.js', 'js/halaman/profil.js'

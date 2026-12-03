@@ -1,4 +1,5 @@
 import { sb, rpc, ambil } from '../db.js';
+import { kirimAtauAntre, panelAntrean } from '../antrean.js';
 import {
   h, kosongkan, rupiah, tanggal, waktu, hariIni, uuid, modal, toast, proses, field, konfirmasi,
   lencanaVerifikasi, kosong
@@ -44,6 +45,7 @@ export async function render(el, ctx) {
     h('div', { class: 'baris-judul' },
       h('h2', { class: 'judul' }, 'Kas'),
       h('button', { type: 'button', onclick: () => formKas(profil, segarkan) }, '＋ Catat kas')),
+    panelAntrean(),
 
     h('div', { class: 'grid-angka' },
       h('div', { class: 'kartu kotak-angka' }, h('div', { class: 'ket' }, '💰 Saldo kas saat ini'), h('div', { class: 'nilai' }, rupiah(r.saldo_kas))),
@@ -140,7 +142,7 @@ async function kompresGambar(file) {
   return new Promise((ok, gagal) => c.toBlob((b) => (b ? ok(b) : gagal(new Error('Gagal memproses foto'))), 'image/jpeg', 0.7));
 }
 
-function formKas(profil, selesai) {
+export function formKas(profil, selesai) {
   const idKas = uuid();
   const tgl = h('input', { type: 'date', required: true, value: hariIni(), max: hariIni() });
   const jenis = h('select', null, h('option', { value: 'keluar' }, 'Kas keluar (pengeluaran)'), h('option', { value: 'masuk' }, 'Kas masuk (pemasukan)'));
@@ -166,6 +168,10 @@ function formKas(profil, selesai) {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (foto.files[0] && !navigator.onLine) {
+      toast('Foto nota butuh sinyal. Hapus foto untuk menyimpan offline, atau tunggu sinyal.', true);
+      return;
+    }
     await proses(tombol, async () => {
       let path = null;
       if (foto.files[0]) {
@@ -174,12 +180,14 @@ function formKas(profil, selesai) {
         const { error } = await sb.storage.from('bukti').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
         if (error) throw new Error('Gagal mengunggah foto: ' + error.message);
       }
-      await rpc('catat_kas', {
+      const hasil = await kirimAtauAntre('catat_kas', {
         p_id: idKas, p_tanggal: tgl.value, p_jenis: jenis.value, p_kategori: kategori.value,
         p_keterangan: ket.value.trim(), p_jumlah: Math.round(Number(jumlah.value)), p_bukti_path: path
-      });
+      }, { jenis: jenis.value === 'masuk' ? 'Kas masuk' : 'Kas keluar', judul: ket.value.trim(), jumlah: Math.round(Number(jumlah.value)) });
       tutup();
-      toast('Transaksi kas dicatat. Menunggu verifikasi.');
+      toast(hasil === 'antre'
+        ? 'Tidak ada sinyal. Disimpan di HP dan akan dikirim otomatis.'
+        : 'Transaksi kas dicatat. Menunggu verifikasi.');
       selesai();
     }).catch(() => {});
   });

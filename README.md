@@ -12,7 +12,7 @@ HTML + JavaScript tanpa proses build, di-hosting di GitHub Pages, database Supab
 | Setoran | Petugas menyetor uang yang diterima; bendahara memverifikasi atau menolak. Setoran terverifikasi otomatis masuk kas. |
 | Kas | Kas masuk/keluar + foto nota, wajib diverifikasi pengurus lain. Saldo hanya dari transaksi terverifikasi. |
 | Laporan | Harian, bulanan, tahunan; per petugas, per barang; unduh Excel; cetak/PDF dengan kolom tanda tangan. |
-| PWA | Bisa dipasang di HP, tetap terbuka saat sinyal hilang. |
+| Offline | Bisa dipasang di HP. Tanpa sinyal, **sewa baru** dan **catat kas** (tanpa foto) disimpan di HP lalu dikirim otomatis saat sinyal kembali. Transaksi yang ditolak server (mis. stok sudah habis) ditandai untuk dicek ulang. |
 
 ## Aturan keamanan & keuangan
 - Semua perubahan data lewat fungsi database (RPC) yang memeriksa peran; tabel hanya bisa dibaca.
@@ -40,6 +40,7 @@ index.html, css/app.css, sw.js, manifest.webmanifest
 js/app.js        login, sesi, navigasi
 js/db.js         koneksi Supabase
 js/ui.js         alat bantu tampilan
+js/antrean.js    antrean offline & sinkronisasi
 js/halaman/*.js  beranda, sewa, inventaris, setoran, kas, laporan, anggota, profil
 supabase/        SQL (01–03) + uji/ (hanya untuk Postgres lokal)
 ```

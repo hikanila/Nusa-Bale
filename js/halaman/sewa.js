@@ -1,4 +1,5 @@
-import { sb, rpc, ambil } from '../db.js';
+import { sb, rpc, ambil, simpanCache, bacaCache } from '../db.js';
+import { kirimAtauAntre, panelAntrean } from '../antrean.js';
 import {
   h, kosongkan, rupiah, waktu, uuid, nilaiDatetimeLocal, modal, toast, proses, field,
   lencana, lencanaStatusBayar, lencanaVerifikasi, kosong, memuat, METODE
@@ -59,6 +60,7 @@ async function daftar(el) {
     h('div', { class: 'baris-judul' },
       h('h2', { class: 'judul' }, 'Transaksi Sewa'),
       h('a', { href: '#sewa/baru', class: 'tombol' }, '＋ Sewa baru')),
+    panelAntrean(),
     tab, cari, wadah);
 
   await muat();
@@ -97,9 +99,19 @@ function hitungDurasi(satuan, mulai, kembali) {
 }
 
 async function formBaru(el, ctx) {
-  const barang = await ambil(sb.from('v_stok_barang')
-    .select('id, nama, kategori, satuan, harga_sewa, tersedia')
-    .eq('aktif', true).order('kategori').order('nama'));
+  let barang;
+  let dariCache = null;
+  try {
+    barang = await ambil(sb.from('v_stok_barang')
+      .select('id, nama, kategori, satuan, harga_sewa, tersedia')
+      .eq('aktif', true).order('kategori').order('nama'));
+    simpanCache('barang', barang);
+  } catch (e) {
+    const c = bacaCache('barang');
+    if (!e.jaringan || !c) throw e;
+    barang = c.data;
+    dariCache = c.waktu;
+  }
 
   if (!barang.length) {
     kosongkan(el, h('a', { class: 'tombol sekunder kecil', href: '#sewa' }, '← Kembali'),
@@ -240,7 +252,7 @@ async function formBaru(el, ctx) {
     if (dibayar > total) { toast('Pembayaran melebihi total.', true); return; }
 
     await proses(tombolSimpan, async () => {
-      await rpc('buat_sewa', {
+      const hasil = await kirimAtauAntre('buat_sewa', {
         p_id: idTransaksi,
         p_nama_penyewa: nama.value.trim(),
         p_telepon: telepon.value.trim() || null,
@@ -255,15 +267,23 @@ async function formBaru(el, ctx) {
         p_bayar_id: idBayar,
         p_bayar_jumlah: dibayar,
         p_bayar_metode: metode.value
-      });
-      toast('Transaksi tersimpan.');
-      location.hash = '#sewa/' + idTransaksi;
+      }, { jenis: 'Sewa baru', judul: nama.value.trim(), jumlah: total });
+      if (hasil === 'antre') {
+        toast('Tidak ada sinyal. Transaksi disimpan di HP dan akan dikirim otomatis.');
+        location.hash = '#sewa';
+      } else {
+        toast('Transaksi tersimpan.');
+        location.hash = '#sewa/' + idTransaksi;
+      }
     }).catch(() => {});
   });
 
   kosongkan(el,
     h('a', { class: 'tombol sekunder kecil', href: '#sewa', style: 'margin-bottom:12px' }, '← Batal'),
     h('h2', { class: 'judul', style: 'margin-bottom:12px' }, 'Sewa Baru'),
+    dariCache ? h('div', { class: 'info peringatan kecil' },
+      `📡 Offline. Data stok dari ${waktu(dariCache)} dan bisa berbeda dengan kondisi sekarang. `,
+      'Stok diperiksa ulang saat transaksi dikirim; bila tidak cukup, transaksi ditandai ditolak.') : null,
     form);
 }
 

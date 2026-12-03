@@ -1,6 +1,8 @@
 // Nusa Bale – kerangka aplikasi: login, sesi, navigasi.
-import { sb, konfigurasiValid, pesanGalat } from './db.js';
+import { sb, konfigurasiValid, pesanGalat, adalahGalatJaringan, simpanCache, bacaCache } from './db.js';
 import { h, kosongkan, toast, field } from './ui.js';
+import { aturPemilik, sinkronkan, dengar, panelAntrean } from './antrean.js';
+import { formKas } from './halaman/kas.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -107,7 +109,14 @@ function layarNonaktif() {
 // ---------------------------------------------------------------------
 async function tanganiSesi(session) {
   if (!session) {
+    // Offline dan sesi belum bisa diperbarui: pakai profil terakhir agar tetap bisa mencatat.
+    const cache = bacaCache('profil');
+    if (!navigator.onLine && cache?.data?.aktif) {
+      masukAplikasi(cache.data, true);
+      return;
+    }
     ctx.profil = null;
+    aturPemilik(null);
     $('nama-pengguna').textContent = '';
     layarLogin();
     return;
@@ -120,20 +129,38 @@ async function tanganiSesi(session) {
     .maybeSingle();
 
   if (error) {
+    const cache = bacaCache('profil');
+    if (adalahGalatJaringan(error) && cache?.data?.id === session.user.id && cache.data.aktif) {
+      masukAplikasi(cache.data, true);
+      return;
+    }
     layar(h('div', { class: 'info peringatan' }, 'Gagal memuat profil: ' + pesanGalat(error),
       h('div', { class: 'baris-tombol' }, h('button', { onclick: () => tanganiSesi(session) }, 'Coba lagi'))));
     return;
   }
 
-  ctx.profil = data;
-  $('nama-pengguna').textContent = data?.nama_lengkap || session.user.email;
-  $('peran-pengguna').textContent = data?.aktif ? data.peran : 'nonaktif';
+  if (data) simpanCache('profil', data);
+  if (!data || !data.aktif) {
+    ctx.profil = data;
+    $('nama-pengguna').textContent = data?.nama_lengkap || session.user.email;
+    $('peran-pengguna').textContent = 'nonaktif';
+    $('info-pengguna').hidden = false;
+    layarNonaktif();
+    return;
+  }
+  masukAplikasi(data, false);
+}
+
+function masukAplikasi(profil, dariCache) {
+  ctx.profil = profil;
+  ctx.dariCache = dariCache;
+  $('nama-pengguna').textContent = profil.nama_lengkap;
+  $('peran-pengguna').textContent = profil.peran;
   $('info-pengguna').hidden = false;
-
-  if (!data || !data.aktif) { layarNonaktif(); return; }
-
+  aturPemilik(profil.id);
   susunNavigasi();
   rute();
+  if (!dariCache) sinkronkan({ diam: true });
 }
 
 // ---------------------------------------------------------------------
@@ -207,14 +234,34 @@ async function rute() {
     await mod.render(el, ctx, param);
   } catch (e) {
     if (nomor !== ruteAktif) return;
+    if (e.jaringan) { halamanLuring(el); return; }
     kosongkan(el, h('div', { class: 'info peringatan' },
       h('strong', null, 'Gagal memuat halaman'), h('br'), e.message || String(e),
       h('div', { class: 'baris-tombol' }, h('button', { onclick: rute }, 'Coba lagi'))));
   }
 }
 
+function halamanLuring(el) {
+  kosongkan(el,
+    h('div', { class: 'info peringatan' },
+      h('strong', null, '📡 Tidak ada sinyal'), h('br'),
+      'Halaman ini butuh internet. Anda tetap bisa mencatat sewa dan kas; data disimpan di HP lalu dikirim otomatis saat sinyal kembali.'),
+    h('div', { class: 'baris-tombol kiri', style: 'margin:0 0 18px' },
+      h('a', { class: 'tombol', href: '#sewa/baru' }, '＋ Sewa baru'),
+      h('button', {
+        type: 'button', class: 'sekunder',
+        onclick: () => formKas(ctx.profil, () => {})
+      }, '＋ Catat kas'),
+      h('button', { type: 'button', class: 'garis', onclick: rute }, 'Muat ulang')),
+    panelAntrean());
+}
+
 ctx.muatUlang = rute;
-ctx.keluar = async () => { await sb.auth.signOut(); location.hash = ''; };
+ctx.keluar = async () => {
+  try { localStorage.removeItem('nusabale_cache_profil'); } catch { /* abaikan */ }
+  await sb.auth.signOut();
+  location.hash = '';
+};
 
 // ---------------------------------------------------------------------
 // Status koneksi
@@ -222,8 +269,35 @@ ctx.keluar = async () => { await sb.auth.signOut(); location.hash = ''; };
 function perbaruiKoneksi() {
   $('luring').hidden = navigator.onLine;
 }
-window.addEventListener('online', () => { perbaruiKoneksi(); toast('Koneksi kembali tersedia.'); });
+
+window.addEventListener('online', async () => {
+  perbaruiKoneksi();
+  toast('Koneksi kembali tersedia.');
+  if (!sb) return;
+  if (ctx.dariCache) {
+    // Perbarui sesi & profil dari server
+    const { data } = await sb.auth.getSession();
+    if (data.session) await tanganiSesi(data.session);
+  }
+  await sinkronkan();
+  if (ctx.profil?.aktif) rute();
+});
 window.addEventListener('offline', perbaruiKoneksi);
+
+setInterval(() => { if (ctx.profil?.aktif) sinkronkan({ diam: true }); }, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && ctx.profil?.aktif) sinkronkan({ diam: true });
+});
+
+dengar((daftar) => {
+  const el = $('pita-antrean');
+  el.hidden = daftar.length === 0;
+  const gagal = daftar.filter((x) => x.status === 'gagal').length;
+  el.textContent = gagal
+    ? `⚠️ ${gagal} transaksi offline ditolak server – periksa di Beranda`
+    : `⏳ ${daftar.length} transaksi belum terkirim – akan dikirim saat ada sinyal`;
+  el.classList.toggle('gagal', gagal > 0);
+});
 
 // ---------------------------------------------------------------------
 // Mulai

@@ -64,9 +64,10 @@ a { color: var(--hijau); }
 }
 
 .pita-luring {
-  background: var(--kuning-muda); color: var(--kuning); text-align: center;
-  font-size: 13px; padding: 8px; font-weight: 600;
+  display: block; background: var(--kuning-muda); color: var(--kuning); text-align: center;
+  font-size: 13px; padding: 8px; font-weight: 600; text-decoration: none;
 }
+.pita-luring.gagal { background: var(--merah-muda); color: var(--merah); }
 
 main { padding-top: 18px; }
 
